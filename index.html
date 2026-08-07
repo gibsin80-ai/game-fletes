@@ -6,7 +6,10 @@
 <title>GA-ME — Fletes y Cuentas</title>
 <meta name="theme-color" content="#1a3a6b"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
 <meta name="apple-mobile-web-app-title" content="GA-ME Fletes"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css"/>
 <style>
 :root{
@@ -685,6 +688,7 @@ document.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('change',function(e){
     if(['ar1','ar2','fm1','fm2'].indexOf(e.target.id)>-1)calcResumen();
   });
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
   var p=new URLSearchParams(window.location.search);
   var f=p.get('f');
   if(f){fromUrl=true;document.getElementById('splash').style.display='none';enterApp(f);}
