@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GA-ME — Fletes y Cuentas</title>
+<meta name="theme-color" content="#1a3a6b"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="GA-ME Fletes"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css"/>
+<style>
+:root{
+  --azul:#1a3a6b;--azul2:#2558a8;--azul3:#4a8fd4;
+  --arena:#f5f0e8;--tx:#1a1a16;--mu:#5a5a50;--fa:#9a9a8a;
+  --sf:#fff;--bd:rgba(0,0,0,.09);--bds:rgba(0,0,0,.16);
+  --sbg:#e8f5ee;--stx:#0f5e35;--wbg:#fdf3e3;--wtx:#7a4f00;
+  --ibg:#e8f0fc;--itx:#1a4fa8;--dbg:#fdeaea;--dtx:#a32020;
+  --r:12px;--rs:8px;--fn:system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--fn);background:var(--arena);min-height:100vh;color:var(--tx);}
+#splash{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;background:linear-gradient(160deg,var(--azul) 0%,var(--azul2) 60%,var(--azul3) 100%);}
+.splash-logo{width:80px;height:80px;background:rgba(255,255,255,.15);border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;box-shadow:0 8px 32px rgba(0,0,0,.25);}
+.splash-logo i{font-size:36px;color:#fff;}
+.splash-title{font-size:22px;font-weight:700;color:#fff;text-align:center;margin-bottom:4px;}
+.splash-sub{font-size:13px;color:rgba(255,255,255,.65);text-align:center;margin-bottom:3rem;}
+.splash-label{font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;text-align:center;}
+.ubtn{width:100%;max-width:300px;margin-bottom:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;font-family:var(--fn);text-align:left;}
+.ubtn-ico{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ubtn-ico i{font-size:18px;color:#fff;}
+.ubtn-name{font-size:15px;font-weight:600;color:#fff;}
+.ubtn-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:1px;}
+.adme{margin-top:1.5rem;font-size:13px;color:rgba(255,255,255,.4);cursor:pointer;text-decoration:underline;background:none;border:none;font-family:var(--fn);}
+#app{display:none;max-width:420px;margin:0 auto;flex-direction:column;}
+.tbar{background:var(--azul);padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10;}
+.bbtn{background:none;border:none;cursor:pointer;padding:4px;color:rgba(255,255,255,.7);font-size:20px;display:flex;}
+.ttl{font-size:15px;font-weight:600;flex:1;color:#fff;}
+.tbadge{font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.2);color:#fff;}
+.nav{display:flex;background:var(--azul2);overflow-x:auto;}
+.nbtn{flex:1;padding:10px 4px;font-size:11px;background:transparent;border:none;border-bottom:3px solid transparent;color:rgba(255,255,255,.55);cursor:pointer;font-family:var(--fn);margin-bottom:0;white-space:nowrap;}
+.nbtn.active{color:#fff;border-bottom-color:#fff;font-weight:600;}
+.ct{padding:1rem;}
+.sc{display:none;} .sc.active{display:block;}
+.card{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.ctit{font-size:10px;font-weight:700;color:var(--mu);margin-bottom:14px;text-transform:uppercase;letter-spacing:.08em;}
+.fld{margin-bottom:12px;} .fld:last-child{margin-bottom:0;}
+.fld label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px;font-weight:500;}
+.fld input,.fld select,.fld textarea{width:100%;padding:10px 12px;border:1px solid var(--bds);border-radius:var(--rs);font-size:14px;font-family:var(--fn);background:var(--sf);color:var(--tx);appearance:none;}
+.fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.fld textarea{resize:none;height:60px;}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+.ntag{font-size:13px;padding:8px 10px;border-radius:var(--rs);margin-top:8px;display:none;font-weight:500;}
+.ntag.ok{color:var(--stx);background:var(--sbg);}
+.ntag.warn{color:var(--dtx);background:var(--dbg);}
+.sbmt{width:100%;padding:13px;background:var(--azul);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;font-family:var(--fn);cursor:pointer;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.sbmt.sec{background:var(--sf);color:var(--tx);border:1px solid var(--bds);}
+.sbmt.grn{background:#0f5e35;}
+.sbmt.red{background:#a32020;}
+.folio-box{background:linear-gradient(135deg,var(--azul) 0%,var(--azul2) 100%);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem;color:#fff;}
+.folio-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.6);margin-bottom:4px;}
+.folio-num{font-size:26px;font-weight:800;letter-spacing:-1px;}
+.folio-sub{font-size:12px;color:rgba(255,255,255,.6);margin-top:4px;}
+.vc{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--r);padding:1rem;margin-bottom:8px;cursor:pointer;}
+.vc:hover{background:#fafaf8;}
+.vtop{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.vid{font-size:15px;font-weight:600;}
+.vsub{font-size:12px;color:var(--mu);margin-top:2px;}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600;}
+.p-reg{background:var(--ibg);color:var(--itx);}
+.p-trans{background:var(--wbg);color:var(--wtx);}
+.p-ent{background:var(--sbg);color:var(--stx);}
+.p-pag{background:#f0e8fc;color:#5a0fa0;}
+.stages{display:flex;gap:0;margin-bottom:1rem;border-radius:var(--r);overflow:hidden;border:.5px solid var(--bd);}
+.stage{flex:1;padding:8px 2px;text-align:center;font-size:10px;color:var(--fa);background:var(--sf);border-right:.5px solid var(--bd);line-height:1.3;}
+.stage:last-child{border-right:none;}
+.stage.done{background:var(--sbg);color:var(--stx);}
+.stage.active-s{background:var(--wbg);color:var(--wtx);font-weight:500;}
+.stage i{display:block;font-size:15px;margin-bottom:2px;}
+.res{background:var(--arena);border-radius:var(--rs);padding:12px;}
+.rr{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:var(--mu);}
+.rr.tot{font-weight:700;color:var(--tx);border-top:.5px solid var(--bd);margin-top:6px;padding-top:8px;font-size:15px;}
+.rr.pend{color:var(--dtx);font-weight:700;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.stat-box{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--r);padding:14px;}
+.stat-label{font-size:11px;color:var(--mu);margin-bottom:4px;}
+.stat-val{font-size:20px;font-weight:700;color:var(--azul);}
+.stat-sub{font-size:11px;color:var(--fa);margin-top:2px;}
+.fleet-card{background:var(--sf);border:.5px solid var(--bd);border-radius:var(--r);padding:1rem;margin-bottom:10px;}
+.fleet-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.fleet-name{font-size:15px;font-weight:700;}
+.fleet-saldo{font-size:14px;font-weight:700;color:var(--dtx);}
+.fleet-bar{height:6px;background:var(--bd);border-radius:999px;margin-bottom:8px;}
+.fleet-bar-fill{height:6px;border-radius:999px;background:var(--dtx);}
+.fleet-row{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);padding:2px 0;}
+.alck{text-align:center;padding:2.5rem 1rem;}
+.alck i{font-size:36px;color:var(--mu);margin-bottom:14px;display:block;}
+.alck p{font-size:14px;color:var(--mu);margin-bottom:18px;}
+.alck input{width:100%;max-width:220px;padding:12px;border:1px solid var(--bds);border-radius:var(--rs);font-size:18px;text-align:center;letter-spacing:.25em;font-family:var(--fn);margin-bottom:14px;display:block;margin-left:auto;margin-right:auto;}
+.perr{font-size:12px;color:var(--dtx);margin-top:8px;display:none;}
+.itabs{display:flex;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;margin-bottom:1rem;}
+.itab{flex:1;padding:9px 4px;font-size:12px;background:var(--sf);color:var(--mu);border:none;border-left:.5px solid var(--bd);cursor:pointer;font-family:var(--fn);font-weight:500;}
+.itab:first-child{border-left:none;}
+.itab.active{background:var(--azul);color:#fff;font-weight:700;}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-logo"><i class="ti ti-truck"></i></div>
+  <div class="splash-title">GA-ME Fletes</div>
+  <div class="splash-sub">Control de viajes y cuentas por pagar</div>
+  <div class="splash-label">Selecciona tu acceso</div>
+  <button class="ubtn" id="btn-AER">
+    <div class="ubtn-ico"><i class="ti ti-truck"></i></div>
+    <div><div class="ubtn-name">AER — Auto Express Rodriguez</div><div class="ubtn-sub">Rubén · Cerquilla y Alvarado</div></div>
+  </button>
+  <button class="ubtn" id="btn-Flagga">
+    <div class="ubtn-ico"><i class="ti ti-truck"></i></div>
+    <div><div class="ubtn-name">Flagga</div><div class="ubtn-sub">Cerquilla y Alvarado</div></div>
+  </button>
+  <button class="ubtn" id="btn-Felipe">
+    <div class="ubtn-ico"><i class="ti ti-truck"></i></div>
+    <div><div class="ubtn-name">Felipe Salazar</div><div class="ubtn-sub">Cerquilla y Alvarado</div></div>
+  </button>
+  <button class="ubtn" id="btn-Joaquin">
+    <div class="ubtn-ico"><i class="ti ti-truck"></i></div>
+    <div><div class="ubtn-name">Joaquín</div><div class="ubtn-sub">Cerquilla</div></div>
+  </button>
+  <button class="adme" id="btn-Admin"><i class="ti ti-lock" style="font-size:13px;"></i> Administrador</button>
+</div>
+
+<div id="app">
+  <div class="tbar">
+    <button class="bbtn" id="backbtn"><i class="ti ti-arrow-left"></i></button>
+    <div class="ttl" id="ttl">—</div>
+    <span class="tbadge" id="adi" style="display:none;">Admin</span>
+  </div>
+  <div id="alks" style="display:none;">
+    <div class="ct">
+      <div class="alck">
+        <i class="ti ti-shield-lock"></i>
+        <p>Contrasena de administrador</p>
+        <input type="password" id="pwdi" placeholder="......"/>
+        <button class="sbmt" id="btn-login" style="max-width:220px;margin:0 auto;">Entrar</button>
+        <div class="perr" id="perr">Contrasena incorrecta</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav" id="mnav" style="display:none;">
+    <button class="nbtn active" id="tab-nvo">Nuevo viaje</button>
+    <button class="nbtn" id="tab-his">Viajes</button>
+    <button class="nbtn" id="tab-dash" style="display:none;">Dashboard</button>
+    <button class="nbtn" id="tab-pag" style="display:none;">Pagos</button>
+  </nav>
+  <div class="ct" id="mct" style="display:none;">
+
+    <!-- NUEVO VIAJE -->
+    <div id="sc-nvo" class="sc active">
+      <div class="folio-box">
+        <div class="folio-label">Viaje</div>
+        <div class="folio-num" id="folio-nvo">AER-001</div>
+        <div class="folio-sub" id="fecha-nvo"></div>
+      </div>
+      <div class="card">
+        <div class="ctit">Datos del viaje</div>
+        <div class="fld"><label>Fletería</label><input type="text" id="fld-nm" readonly style="background:var(--arena);color:var(--mu);"/></div>
+        <div class="fld"><label>Chofer</label><input type="text" id="fld-chofer" placeholder="Nombre completo"/></div>
+        <div class="fld"><label>Placas</label><input type="text" id="fld-placas" placeholder="Ej. 94BE8U"/></div>
+        <div class="fr">
+          <div class="fld"><label>Origen</label>
+            <select id="fld-origen">
+              <option value="cerquilla">La Cerquilla, Ver.</option>
+              <option value="alvarado">Alvarado, Ver.</option>
+            </select>
+          </div>
+          <div class="fld"><label>Fecha carga</label><input type="date" id="fld-fecha"/></div>
+        </div>
+        <div class="fld"><label>Tipo de viaje</label>
+          <select id="fld-tipo">
+            <option value="sencillo">Sencillo — 1 plana</option>
+            <option value="full">Full — 2 planas</option>
+          </select>
+        </div>
+      </div>
+      <div id="planas-cont"></div>
+      <div id="resumen-viaje" class="ntag ok" style="margin-bottom:12px;"></div>
+      <button class="sbmt" id="btn-reg-viaje"><i class="ti ti-plus"></i> Registrar viaje</button>
+    </div>
+
+    <!-- VIAJES -->
+    <div id="sc-his" class="sc">
+      <div class="itabs">
+        <button class="itab active" id="vf-todos">Todos</button>
+        <button class="itab" id="vf-reg">Registrado</button>
+        <button class="itab" id="vf-trans">En tránsito</button>
+        <button class="itab" id="vf-ent">Entregado</button>
+      </div>
+      <div id="viajes-list"></div>
+    </div>
+
+    <!-- DETALLE VIAJE -->
+    <div id="sc-det" class="sc">
+      <div id="det-content"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="sc-dash" class="sc">
+      <div class="itabs">
+        <button class="itab active" id="dt-fletes">Fleterías</button>
+        <button class="itab" id="dt-arena">Arena (Francisco)</button>
+      </div>
+      <div id="dash-fletes"></div>
+      <div id="dash-arena" style="display:none;"></div>
+    </div>
+
+    <!-- PAGOS -->
+    <div id="sc-pag" class="sc">
+      <div class="card">
+        <div class="ctit">Registrar pago</div>
+        <div class="fld"><label>A quién</label>
+          <select id="pag-dest">
+            <option value="AER">AER — Auto Express Rodriguez</option>
+            <option value="Flagga">Flagga</option>
+            <option value="Felipe">Felipe Salazar</option>
+            <option value="Joaquin">Joaquín</option>
+            <option value="Francisco">Francisco (Arena)</option>
+          </select>
+        </div>
+        <div class="fr">
+          <div class="fld"><label>Monto</label><input type="number" id="pag-monto" placeholder="0.00"/></div>
+          <div class="fld"><label>Forma</label>
+            <select id="pag-forma">
+              <option value="transferencia">Transferencia</option>
+              <option value="efectivo">Efectivo</option>
+            </select>
+          </div>
+        </div>
+        <div class="fld"><label>Referencia / nota</label><input type="text" id="pag-ref" placeholder="No. transferencia o nota"/></div>
+        <div class="fld"><label>Fecha</label><input type="date" id="pag-fecha"/></div>
+        <button class="sbmt grn" id="btn-pag"><i class="ti ti-circle-check"></i> Registrar pago</button>
+      </div>
+      <div class="ctit" style="margin-top:4px;">Historial de pagos</div>
+      <div id="pag-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var AP='1234';
+var CR={
+  AER:  {name:'AER — Auto Express Rodriguez',short:'AER',fl:{cerquilla:820,alvarado:750}},
+  Flagga:{name:'Flagga',                      short:'FLG',fl:{cerquilla:800,alvarado:750}},
+  Felipe:{name:'Felipe Salazar',              short:'FEL',fl:{cerquilla:800,alvarado:750}},
+  Joaquin:{name:'Joaquín',                    short:'JOA',fl:{cerquilla:800,alvarado:0}},
+};
+var AR={
+  cerquilla:[
+    {l:'8-16',p:900},{l:'20-40/16-30 beige',p:680},{l:'40-60',p:680},
+    {l:'70-80 (Planta)',p:900},{l:'80-90 Fina',p:780},
+    {l:'4-8',p:900},{l:'Mezcla Ternium',p:900},
+    {l:'Grava 1/4-3/8',p:900},{l:'Grava 1/2-3/4',p:900},{l:'Grava 1/2-1',p:900},{l:'Grava 1-2"',p:900}
+  ],
+  alvarado:[
+    {l:'16-30 cafe',p:450},{l:'20-40/16-30 beige',p:680},{l:'40-60',p:680},
+    {l:'80-90 Fina',p:780}
+  ]
+};
+
+var TRIPS=[],PAGOS=[];
+var cc=null,ia=false,fromUrl=false,curTrip=null;
+var COUNTERS={AER:0,Flagga:0,Felipe:0,Joaquin:0};
+
+function genID(c){
+  COUNTERS[c]=(COUNTERS[c]||0)+1;
+  var d=new Date(),pad=function(n){return String(n).padStart(2,'0');};
+  var dt=pad(d.getDate())+pad(d.getMonth()+1)+String(d.getFullYear()).slice(2);
+  return CR[c].short+'-'+dt+'-'+String(COUNTERS[c]).padStart(3,'0');
+}
+
+function todayStr(){return new Date().toISOString().split('T')[0];}
+
+function aOpts(origen){
+  return '<option value="">Seleccionar...</option>'+(AR[origen]||AR.cerquilla).map(function(a){
+    return '<option value="'+a.p+'" data-l="'+a.l+'">'+a.l+'</option>';
+  }).join('');
+}
+
+function rndrPlanas(){
+  var n=document.getElementById('fld-tipo').value==='full'?2:1;
+  var origen=document.getElementById('fld-origen').value;
+  var cont=document.getElementById('planas-cont');
+  cont.innerHTML='';
+  for(var i=1;i<=n;i++){
+    var d=document.createElement('div');d.className='card';
+    d.innerHTML='<div class="ctit">Plana '+i+'</div>'+
+      '<div class="fld"><label>Arena</label><select id="ar'+i+'">'+aOpts(origen)+'</select></div>'+
+      '<div class="fld"><label>Formato</label>'+
+      '<select id="fm'+i+'"><option value="">Seleccionar...</option>'+
+      '<option value="supersaco">Supersaco 2,000 kg</option>'+
+      '<option value="costal">Costal 50 kg</option></select></div>'+
+      '<div class="fld"><label>Piezas</label><input type="number" id="pz'+i+'" placeholder="Ej. 20" oninput="calcResumen()"/></div>';
+    cont.appendChild(d);
+  }
+}
+
+function calcResumen(){
+  var n=document.getElementById('fld-tipo').value==='full'?2:1;
+  var origen=document.getElementById('fld-origen').value;
+  var carrier=cc==='Admin'?'AER':cc;
+  var pf=CR[carrier]?CR[carrier].fl[origen]||0:0;
+  var totalKg=0,totalArena=0,totalFlete=0;
+  for(var i=1;i<=n;i++){
+    var s=document.getElementById('ar'+i);
+    if(!s)continue;
+    var pa=parseFloat(s.value)||0;
+    var al=s.options[s.selectedIndex]?s.options[s.selectedIndex].getAttribute('data-l')||'':'';
+    var fm=document.getElementById('fm'+i).value;
+    var pz=parseFloat(document.getElementById('pz'+i).value)||0;
+    var kgU=fm==='supersaco'?2000:50;
+    var kg=pz*kgU;
+    totalKg+=kg;
+    totalArena+=kg/1000*pa;
+    totalFlete+=kg/1000*pf;
+  }
+  var el=document.getElementById('resumen-viaje');
+  if(totalKg>0){
+    el.innerHTML='Peso estimado: '+totalKg.toLocaleString()+' kg = '+(totalKg/1000).toFixed(2)+' ton<br>'+
+      'Arena aprox: $'+totalArena.toLocaleString('es-MX',{maximumFractionDigits:0})+' · '+
+      'Flete aprox: $'+totalFlete.toLocaleString('es-MX',{maximumFractionDigits:0});
+    el.style.display='block';
+  } else el.style.display='none';
+}
+
+function regViaje(){
+  var chofer=document.getElementById('fld-chofer').value.trim();
+  var placas=document.getElementById('fld-placas').value.trim().toUpperCase();
+  var origen=document.getElementById('fld-origen').value;
+  var fecha=document.getElementById('fld-fecha').value;
+  var tipo=document.getElementById('fld-tipo').value;
+  if(!chofer||!placas||!fecha){shT('Completa los campos obligatorios','e');return;}
+  var n=tipo==='full'?2:1;
+  var planas=[];
+  for(var i=1;i<=n;i++){
+    var s=document.getElementById('ar'+i);
+    var al=s&&s.options[s.selectedIndex]?s.options[s.selectedIndex].getAttribute('data-l')||'':'';
+    var pa=parseFloat(s?s.value:0)||0;
+    var fm=document.getElementById('fm'+i)?document.getElementById('fm'+i).value:'';
+    var pz=parseFloat(document.getElementById('pz'+i)?document.getElementById('pz'+i).value:0)||0;
+    planas.push({plana:i,arena:al,precioArena:pa,formato:fm,piezas:pz});
+  }
+  var carrier=cc==='Admin'?'AER':cc;
+  var pf=CR[carrier]?CR[carrier].fl[origen]||0:0;
+  var id=genID(carrier);
+  var trip={id:id,carrier:carrier,fletera:CR[carrier].name,chofer:chofer,placas:placas,
+    fecha:fecha,origen:origen,tipo:tipo,planas:planas,precioFlete:pf,
+    status:'Registrado',bascula:null,pesoNeto:null,costoArena:null,costoFlete:null,costoTotal:null,
+    pagadoFlete:0,pagadoArena:0};
+  TRIPS.unshift(trip);
+  document.getElementById('fld-chofer').value='';
+  document.getElementById('fld-placas').value='';
+  document.getElementById('resumen-viaje').style.display='none';
+  rndrPlanas();
+  document.getElementById('folio-nvo').textContent=genIDpreview(carrier);
+  shT('Viaje '+id+' registrado','o');
+  showDet(trip);
+}
+
+function genIDpreview(c){
+  var next=(COUNTERS[c]||0)+1;
+  var d=new Date(),pad=function(n){return String(n).padStart(2,'0');};
+  var dt=pad(d.getDate())+pad(d.getMonth()+1)+String(d.getFullYear()).slice(2);
+  return CR[c].short+'-'+dt+'-'+String(next).padStart(3,'0');
+}
+
+function showDet(trip){
+  curTrip=trip;
+  var ori=trip.origen==='cerquilla'?'La Cerquilla':'Alvarado';
+  var stages=[{l:'Registrado',i:'ti-file-plus'},{l:'En tránsito',i:'ti-truck'},{l:'Entregado',i:'ti-circle-check'}];
+  var stIdx=stages.findIndex(function(s){return s.l===trip.status;});
+  var stHTML=stages.map(function(s,i){
+    var cls=i<stIdx?'done':i===stIdx?'active-s':'';
+    return '<div class="stage '+cls+'"><i class="ti '+s.i+'"></i>'+s.l+'</div>';
+  }).join('');
+  var plHTML=trip.planas.map(function(p,i){
+    return '<div style="padding:8px 0;'+(i>0?'border-top:.5px solid var(--bd)':'')+'">'+
+      '<div style="display:flex;justify-content:space-between;">'+
+      '<span style="font-size:13px;font-weight:600;">Plana '+p.plana+' — '+p.arena+'</span>'+
+      '<span style="font-size:12px;color:var(--mu);">'+p.piezas+' '+(p.formato==='supersaco'?'ss':'cost.')+'</span></div></div>';
+  }).join('');
+  var actionHTML='';
+  if(trip.status==='Registrado'){
+    actionHTML='<div class="card"><div class="ctit">Báscula de salida (Etapa 2)</div>'+
+      '<p style="font-size:13px;color:var(--mu);margin-bottom:12px;">Peso bruto al salir de origen.</p>'+
+      '<div class="fr"><div class="fld"><label>Peso bruto (kg)</label><input type="number" id="e2-bruto" placeholder="Cargado"/></div>'+
+      '<div class="fld"><label>Tara aprox. (kg)</label><input type="number" id="e2-tara" placeholder="Vacío"/></div></div>'+
+      '<button class="sbmt" id="btn-transito"><i class="ti ti-truck"></i> Confirmar salida — en tránsito</button></div>';
+  } else if(trip.status==='En tránsito'){
+    actionHTML='<div class="card"><div class="ctit">Báscula de llegada (Etapa 3)</div>'+
+      '<p style="font-size:13px;color:var(--mu);margin-bottom:12px;">Peso bruto de salida y tara real al llegar.</p>'+
+      '<div class="fr"><div class="fld"><label>Peso bruto salida (kg)</label><input type="number" id="e3-bruto" placeholder="Ticket salida" value="'+(trip.bascula?trip.bascula.bruto:'')+'"/></div>'+
+      '<div class="fld"><label>Tara real vacío (kg)</label><input type="number" id="e3-tara" placeholder="Vacío"/></div></div>'+
+      '<div id="e3-neto" class="ntag ok"></div>'+
+      '<div id="e3-costos" style="display:none;margin-top:10px;"></div>'+
+      '<button class="sbmt grn" id="btn-entregado"><i class="ti ti-circle-check"></i> Confirmar entrega y cerrar viaje</button></div>';
+  } else if(trip.status==='Entregado'){
+    var pendFlete=trip.costoFlete-trip.pagadoFlete;
+    var pendArena=trip.costoArena-trip.pagadoArena;
+    actionHTML='<div class="card"><div class="ctit">Resumen del viaje</div>'+
+      '<div class="res">'+
+      '<div class="rr"><span>Peso neto</span><span>'+Number(trip.pesoNeto).toLocaleString()+' kg = '+(trip.pesoNeto/1000).toFixed(2)+' ton</span></div>'+
+      '<div class="rr"><span>Costo arena ($'+trip.planas[0].precioArena+'/ton)</span><span>$'+Number(trip.costoArena).toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '<div class="rr"><span>Costo flete ($'+trip.precioFlete+'/ton)</span><span>$'+Number(trip.costoFlete).toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '<div class="rr tot"><span>Total viaje</span><span>$'+Number(trip.costoTotal).toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '<div class="rr pend"><span>Pendiente flete</span><span>$'+pendFlete.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '<div class="rr pend"><span>Pendiente arena</span><span>$'+pendArena.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '</div></div>';
+  }
+  document.getElementById('det-content').innerHTML=
+    '<div class="card"><div style="font-size:11px;color:var(--fa);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">'+trip.id+'</div>'+
+    '<div style="font-size:18px;font-weight:600;margin-bottom:2px;">'+trip.chofer+'</div>'+
+    '<div style="font-size:13px;color:var(--mu);">'+ori+' · '+trip.fecha+' · '+trip.placas+'</div></div>'+
+    '<div class="stages">'+stHTML+'</div>'+
+    '<div class="card"><div class="ctit">Material</div>'+plHTML+'</div>'+
+    actionHTML+
+    '<button class="sbmt sec" id="btn-back-viajes" style="margin-top:4px;"><i class="ti ti-arrow-left"></i> Volver a viajes</button>';
+  shSc('det');
+  setTimeout(function(){
+    var el;
+    el=document.getElementById('btn-back-viajes');if(el)el.addEventListener('click',function(){shSc('his');bldHis(null);});
+    el=document.getElementById('btn-transito');if(el)el.addEventListener('click',function(){updSt('En tránsito');});
+    el=document.getElementById('btn-entregado');
+    if(el){
+      el.addEventListener('click',function(){updSt('Entregado');});
+      var e3b=document.getElementById('e3-bruto');
+      var e3t=document.getElementById('e3-tara');
+      if(e3b)e3b.addEventListener('input',prvNeto);
+      if(e3t)e3t.addEventListener('input',prvNeto);
+    }
+  },50);
+}
+
+function prvNeto(){
+  var b=parseFloat(document.getElementById('e3-bruto').value)||0;
+  var t=parseFloat(document.getElementById('e3-tara').value)||0;
+  var n=Math.max(0,b-t),tons=n/1000;
+  var el=document.getElementById('e3-neto');
+  if(n>0){
+    el.textContent='Peso neto: '+n.toLocaleString()+' kg = '+tons.toFixed(2)+' ton';
+    el.style.display='block';
+    if(curTrip){
+      var tpp=tons/curTrip.planas.length;
+      var ca=curTrip.planas.reduce(function(s,p){return s+tpp*p.precioArena;},0);
+      var cf=tons*curTrip.precioFlete;
+      var ec=document.getElementById('e3-costos');
+      if(ec){ec.style.display='block';
+        ec.innerHTML='<div class="res">'+
+          '<div class="rr"><span>Costo arena</span><span>$'+ca.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+          '<div class="rr"><span>Costo flete ($'+curTrip.precioFlete+'/ton)</span><span>$'+cf.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+          '<div class="rr tot"><span>Total</span><span>$'+(ca+cf).toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div></div>';
+      }
+    }
+  } else el.style.display='none';
+}
+
+function updSt(st){
+  if(!curTrip)return;
+  var t=curTrip;
+  if(st==='En tránsito'){
+    var b=parseFloat(document.getElementById('e2-bruto').value)||0;
+    var ta=parseFloat(document.getElementById('e2-tara').value)||0;
+    if(!b){shT('Ingresa el peso bruto','e');return;}
+    t.bascula={bruto:b,tara:ta};t.status='En tránsito';
+  } else if(st==='Entregado'){
+    var b2=parseFloat(document.getElementById('e3-bruto').value)||0;
+    var ta2=parseFloat(document.getElementById('e3-tara').value)||0;
+    if(!b2||!ta2){shT('Ingresa peso bruto y tara','e');return;}
+    var neto=Math.max(0,b2-ta2),tons=neto/1000,tpp=tons/t.planas.length;
+    var ca=t.planas.reduce(function(s,p){return s+tpp*p.precioArena;},0);
+    var cf=tons*t.precioFlete;
+    t.bascula={bruto:b2,tara:ta2};t.pesoNeto=neto;t.costoArena=ca;t.costoFlete=cf;t.costoTotal=ca+cf;t.status='Entregado';
+  }
+  shT('Estatus: '+t.status,'o');bldHis(null);showDet(t);
+}
+
+function bldHis(filtro){
+  var list=document.getElementById('viajes-list');
+  var trips=ia?TRIPS:TRIPS.filter(function(t){return t.carrier===cc;});
+  if(filtro&&filtro!=='todos')trips=trips.filter(function(t){return t.status===filtro;});
+  var stPill={'Registrado':'p-reg','En tránsito':'p-trans','Entregado':'p-ent'};
+  if(!trips.length){list.innerHTML='<p style="color:var(--fa);font-size:13px;text-align:center;padding:2rem 0;">Sin viajes aún.</p>';return;}
+  list.innerHTML=trips.map(function(v){
+    var ori=v.origen==='cerquilla'?'La Cerquilla':'Alvarado';
+    var mat=v.planas.map(function(p){return p.arena;}).join(' + ');
+    var costoStr=v.costoTotal?'$'+Number(v.costoTotal).toLocaleString('es-MX',{maximumFractionDigits:0}):'Pendiente báscula';
+    return '<div class="vc" data-id="'+v.id+'">'+
+      '<div class="vtop"><div><div class="vid">'+v.chofer+'</div>'+
+      '<div class="vsub">'+ori+' · '+v.fecha+' · '+v.placas+'</div></div>'+
+      '<span class="pill '+(stPill[v.status]||'p-reg')+'">'+v.status+'</span></div>'+
+      '<div style="font-size:13px;color:var(--mu);margin:3px 0;">'+mat+'</div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--fa);">'+
+      '<span>'+v.id+'</span><span>'+costoStr+'</span></div></div>';
+  }).join('');
+  list.querySelectorAll('.vc').forEach(function(el){
+    el.addEventListener('click',function(){
+      var id=this.dataset.id;
+      var trip=TRIPS.find(function(t){return t.id===id;});
+      if(trip)showDet(trip);
+    });
+  });
+}
+
+function renderDash(){
+  // Fleterías
+  var carriers=Object.keys(CR);
+  var dashF=document.getElementById('dash-fletes');
+  var dashA=document.getElementById('dash-arena');
+  var html='';
+  carriers.forEach(function(c){
+    var vjs=TRIPS.filter(function(t){return t.carrier===c&&t.status==='Entregado';});
+    var totalFlete=vjs.reduce(function(s,t){return s+(t.costoFlete||0);},0);
+    var pagado=PAGOS.filter(function(p){return p.dest===c;}).reduce(function(s,p){return s+p.monto;},0);
+    var pendiente=totalFlete-pagado;
+    var pct=totalFlete>0?Math.min(100,Math.round(pagado/totalFlete*100)):0;
+    html+='<div class="fleet-card">'+
+      '<div class="fleet-top"><div class="fleet-name">'+CR[c].name+'</div>'+
+      '<div class="fleet-saldo">$'+pendiente.toLocaleString('es-MX',{maximumFractionDigits:0})+' pend.</div></div>'+
+      '<div class="fleet-bar"><div class="fleet-bar-fill" style="width:'+pct+'%;background:'+(pendiente>0?'var(--dtx)':'var(--stx)')+'"></div></div>'+
+      '<div class="fleet-row"><span>Total generado</span><span>$'+totalFlete.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '<div class="fleet-row"><span>Pagado</span><span style="color:var(--stx);">$'+pagado.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+      '<div class="fleet-row"><span>Viajes entregados</span><span>'+vjs.length+'</span></div>'+
+      '</div>';
+  });
+  dashF.innerHTML=html||'<p style="color:var(--fa);font-size:13px;text-align:center;padding:2rem 0;">Sin viajes entregados aún.</p>';
+  // Arena Francisco
+  var vEnt=TRIPS.filter(function(t){return t.status==='Entregado';});
+  var totalArena=vEnt.reduce(function(s,t){return s+(t.costoArena||0);},0);
+  var pagArena=PAGOS.filter(function(p){return p.dest==='Francisco';}).reduce(function(s,p){return s+p.monto;},0);
+  var pendArena=totalArena-pagArena;
+  dashA.innerHTML='<div class="fleet-card">'+
+    '<div class="fleet-top"><div class="fleet-name">Francisco — Arena</div>'+
+    '<div class="fleet-saldo">$'+pendArena.toLocaleString('es-MX',{maximumFractionDigits:0})+' pend.</div></div>'+
+    '<div class="fleet-bar"><div class="fleet-bar-fill" style="width:'+(totalArena>0?Math.min(100,Math.round(pagArena/totalArena*100)):0)+'%;background:'+(pendArena>0?'var(--dtx)':'var(--stx)')+'"></div></div>'+
+    '<div class="fleet-row"><span>Total arena comprada</span><span>$'+totalArena.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+    '<div class="fleet-row"><span>Pagado</span><span style="color:var(--stx);">$'+pagArena.toLocaleString('es-MX',{maximumFractionDigits:0})+'</span></div>'+
+    '<div class="fleet-row"><span>Viajes con costo calculado</span><span>'+vEnt.length+'</span></div>'+
+    '</div>'+
+    '<div class="stat-grid" style="margin-top:4px;">'+
+    '<div class="stat-box"><div class="stat-label">Total toneladas</div><div class="stat-val">'+(vEnt.reduce(function(s,t){return s+(t.pesoNeto||0);},0)/1000).toFixed(1)+'</div><div class="stat-sub">ton compradas</div></div>'+
+    '<div class="stat-box"><div class="stat-label">Viajes totales</div><div class="stat-val">'+TRIPS.length+'</div><div class="stat-sub">registrados</div></div>'+
+    '</div>';
+}
+
+function regPago(){
+  var dest=document.getElementById('pag-dest').value;
+  var monto=parseFloat(document.getElementById('pag-monto').value)||0;
+  var forma=document.getElementById('pag-forma').value;
+  var ref=document.getElementById('pag-ref').value.trim();
+  var fecha=document.getElementById('pag-fecha').value;
+  if(!monto||!fecha){shT('Completa monto y fecha','e');return;}
+  PAGOS.unshift({dest:dest,monto:monto,forma:forma,ref:ref,fecha:fecha,ts:new Date().toLocaleString('es-MX')});
+  document.getElementById('pag-monto').value='';document.getElementById('pag-ref').value='';
+  renderPagos();shT('Pago de $'+monto.toLocaleString('es-MX',{maximumFractionDigits:0})+' registrado','o');
+}
+
+function renderPagos(){
+  var el=document.getElementById('pag-list');
+  if(!PAGOS.length){el.innerHTML='<p style="color:var(--fa);font-size:13px;text-align:center;padding:1rem 0;">Sin pagos registrados.</p>';return;}
+  el.innerHTML=PAGOS.slice(0,20).map(function(p){
+    var destNm=CR[p.dest]?CR[p.dest].name:p.dest==='Francisco'?'Francisco (Arena)':p.dest;
+    return '<div class="card" style="margin-bottom:8px;padding:.75rem 1rem;">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;">'+
+      '<div><div style="font-size:13px;font-weight:600;">'+destNm+'</div>'+
+      '<div style="font-size:11px;color:var(--mu);">'+p.forma+' · '+p.fecha+(p.ref?' · '+p.ref:'')+'</div></div>'+
+      '<div style="font-size:15px;font-weight:700;color:var(--stx);">$'+p.monto.toLocaleString('es-MX',{maximumFractionDigits:0})+'</div>'+
+      '</div></div>';
+  }).join('');
+}
+
+function enterApp(who){
+  cc=who;
+  document.getElementById('splash').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('backbtn').style.display=fromUrl?'none':'flex';
+  if(who==='Admin'){
+    document.getElementById('ttl').textContent='Administrador';
+    document.getElementById('alks').style.display='block';
+    document.getElementById('mnav').style.display='none';
+    document.getElementById('mct').style.display='none';
+  } else {setupC(who);}
+}
+
+function setupC(who){
+  var cr=CR[who];
+  document.getElementById('ttl').textContent=cr.name.split('—')[0].trim();
+  document.getElementById('fld-nm').value=cr.name;
+  document.getElementById('alks').style.display='none';
+  document.getElementById('mnav').style.display='flex';
+  document.getElementById('mct').style.display='block';
+  document.getElementById('tab-dash').style.display='none';
+  document.getElementById('tab-pag').style.display='none';
+  document.getElementById('adi').style.display='none';
+  document.getElementById('fld-fecha').value=todayStr();
+  document.getElementById('folio-nvo').textContent=genIDpreview(who);
+  document.getElementById('fecha-nvo').textContent=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+  rndrPlanas();bldHis(null);
+  shSc('nvo');document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('active');});document.getElementById('tab-nvo').classList.add('active');
+}
+
+function chkPwd(){
+  if(document.getElementById('pwdi').value===AP){
+    ia=true;
+    document.getElementById('alks').style.display='none';
+    document.getElementById('mnav').style.display='flex';
+    document.getElementById('mct').style.display='block';
+    document.getElementById('tab-dash').style.display='block';
+    document.getElementById('tab-pag').style.display='block';
+    document.getElementById('adi').style.display='inline-block';
+    document.getElementById('ttl').textContent='Panel Admin';
+    document.getElementById('perr').style.display='none';
+    document.getElementById('fld-nm').value='Todos los proveedores';
+    document.getElementById('fld-fecha').value=todayStr();
+    document.getElementById('fecha-nvo').textContent=new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'long',year:'numeric'});
+    document.getElementById('pag-fecha').value=todayStr();
+    rndrPlanas();bldHis(null);
+    shSc('his');document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('active');});document.getElementById('tab-his').classList.add('active');
+  } else document.getElementById('perr').style.display='block';
+}
+
+function shSc(id){
+  document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('active');});
+  var el=document.getElementById('sc-'+id);if(el)el.classList.add('active');
+  if(id==='his')bldHis(null);
+  if(id==='dash')renderDash();
+  if(id==='pag')renderPagos();
+}
+
+function shT(msg,type){
+  var t=document.getElementById('tst');
+  if(!t){t=document.createElement('div');t.id='tst';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:999;transition:opacity .3s;max-width:320px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.15);';document.body.appendChild(t);}
+  t.textContent=msg;t.style.background=type==='o'?'#0f5e35':'#c0392b';t.style.color='#fff';t.style.opacity='1';
+  setTimeout(function(){t.style.opacity='0';},3500);
+}
+
+function goBack(){
+  if(fromUrl)return;
+  ia=false;cc=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('splash').style.display='flex';
+  document.getElementById('pwdi').value='';document.getElementById('perr').style.display='none';
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  ['AER','Flagga','Felipe','Joaquin'].forEach(function(c){
+    document.getElementById('btn-'+c).addEventListener('click',function(){enterApp(c);});
+  });
+  document.getElementById('btn-Admin').addEventListener('click',function(){enterApp('Admin');});
+  document.getElementById('backbtn').addEventListener('click',goBack);
+  document.getElementById('btn-login').addEventListener('click',chkPwd);
+  document.getElementById('pwdi').addEventListener('keydown',function(e){if(e.key==='Enter')chkPwd();});
+  document.getElementById('tab-nvo').addEventListener('click',function(){shSc('nvo');document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('tab-his').addEventListener('click',function(){shSc('his');document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('tab-dash').addEventListener('click',function(){shSc('dash');document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('tab-pag').addEventListener('click',function(){shSc('pag');document.querySelectorAll('.nbtn').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('fld-tipo').addEventListener('change',function(){rndrPlanas();calcResumen();});
+  document.getElementById('fld-origen').addEventListener('change',function(){rndrPlanas();calcResumen();});
+  document.getElementById('btn-reg-viaje').addEventListener('click',regViaje);
+  document.getElementById('btn-pag').addEventListener('click',regPago);
+  document.getElementById('vf-todos').addEventListener('click',function(){bldHis(null);document.querySelectorAll('.itab').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('vf-reg').addEventListener('click',function(){bldHis('Registrado');document.querySelectorAll('#sc-his .itab').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('vf-trans').addEventListener('click',function(){bldHis('En tránsito');document.querySelectorAll('#sc-his .itab').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('vf-ent').addEventListener('click',function(){bldHis('Entregado');document.querySelectorAll('#sc-his .itab').forEach(function(b){b.classList.remove('active');});this.classList.add('active');});
+  document.getElementById('dt-fletes').addEventListener('click',function(){
+    document.getElementById('dash-fletes').style.display='block';document.getElementById('dash-arena').style.display='none';
+    document.querySelectorAll('#sc-dash .itab').forEach(function(b){b.classList.remove('active');});this.classList.add('active');
+  });
+  document.getElementById('dt-arena').addEventListener('click',function(){
+    document.getElementById('dash-fletes').style.display='none';document.getElementById('dash-arena').style.display='block';
+    document.querySelectorAll('#sc-dash .itab').forEach(function(b){b.classList.remove('active');});this.classList.add('active');
+  });
+  document.addEventListener('input',function(e){
+    if(['ar1','ar2','fm1','fm2','pz1','pz2'].indexOf(e.target.id)>-1)calcResumen();
+  });
+  document.addEventListener('change',function(e){
+    if(['ar1','ar2','fm1','fm2'].indexOf(e.target.id)>-1)calcResumen();
+  });
+  var p=new URLSearchParams(window.location.search);
+  var f=p.get('f');
+  if(f){fromUrl=true;document.getElementById('splash').style.display='none';enterApp(f);}
+});
+</script>
+</body>
+</html>
